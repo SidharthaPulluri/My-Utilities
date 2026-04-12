@@ -112,6 +112,8 @@
       font-weight: 700;
       letter-spacing: 0.06em;
       line-height: 1;
+      position: relative;
+      z-index: 2;
     }
 
     .ring {
@@ -121,8 +123,23 @@
       border: 10px solid rgba(15, 23, 42, 0.08);
       display: grid;
       place-items: center;
-      background: radial-gradient(circle at top, #fff, #f8fafc 70%);
-      transition: border-color 0.25s ease, box-shadow 0.25s ease;
+      background: radial-gradient(circle at 45% 26%, #fff, #f8fafc 70%);
+      transition: border-color 0.25s ease, box-shadow 0.25s ease, transform 0.25s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .ring-core {
+      width: 79%;
+      height: 79%;
+      border-radius: 50%;
+      background: radial-gradient(circle at 45% 24%, #ffffff, #f1f5f9 72%);
+      display: grid;
+      place-items: center;
+      position: relative;
+      border: 1px solid rgba(15, 23, 42, 0.1);
+      box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.75);
+      z-index: 2;
     }
 
     .ring.focus {
@@ -133,6 +150,78 @@
     .ring.break {
       border-color: rgba(14, 165, 233, 0.42);
       box-shadow: 0 0 0 8px rgba(14, 165, 233, 0.12);
+    }
+
+    .spark {
+      position: absolute;
+      border-radius: 999px;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .spark-1 {
+      width: 15px;
+      height: 15px;
+      background: rgba(239, 68, 68, 0.22);
+      left: 24%;
+      bottom: 22%;
+    }
+
+    .spark-2 {
+      width: 11px;
+      height: 11px;
+      background: rgba(14, 165, 233, 0.24);
+      right: 22%;
+      bottom: 27%;
+    }
+
+    .spark-3 {
+      width: 9px;
+      height: 9px;
+      background: rgba(22, 163, 74, 0.24);
+      left: 47%;
+      bottom: 18%;
+    }
+
+    .ring.running {
+      animation: applePulse 2.3s ease-in-out infinite;
+    }
+
+    .ring.running .spark-1 {
+      animation: driftUp 2.2s ease-in-out infinite;
+    }
+
+    .ring.running .spark-2 {
+      animation: driftUp 2.6s ease-in-out 0.4s infinite;
+    }
+
+    .ring.running .spark-3 {
+      animation: driftUp 2.4s ease-in-out 0.8s infinite;
+    }
+
+    @keyframes driftUp {
+      0% {
+        opacity: 0;
+        transform: translateY(0) scale(0.8);
+      }
+      30% {
+        opacity: 1;
+      }
+      100% {
+        opacity: 0;
+        transform: translateY(-46px) scale(1.1);
+      }
+    }
+
+    @keyframes applePulse {
+      0%,
+      100% {
+        transform: scale(1);
+      }
+      50% {
+        transform: scale(1.02);
+      }
     }
 
     .actions {
@@ -246,7 +335,12 @@
       <section class="card timer-wrap">
         <div id="phaseText" class="phase">Focus Session</div>
         <div id="ring" class="ring focus">
-          <div id="clock" class="clock">25:00</div>
+          <div class="ring-core">
+            <div id="clock" class="clock">25:00</div>
+          </div>
+          <span class="spark spark-1" aria-hidden="true"></span>
+          <span class="spark spark-2" aria-hidden="true"></span>
+          <span class="spark spark-3" aria-hidden="true"></span>
         </div>
         <div class="actions">
           <button id="startBtn" class="btn-start" type="button">Start</button>
@@ -325,6 +419,7 @@
       clearInterval(timerId);
       timerId = null;
       isRunning = false;
+      ring.classList.remove("running");
       setMode("focus");
       remaining = getDurations().focus * 60;
       syncClock();
@@ -354,11 +449,13 @@
     startBtn.addEventListener("click", () => {
       if (isRunning) return;
       isRunning = true;
+      ring.classList.add("running");
       if (!timerId) timerId = setInterval(tick, 1000);
     });
 
     pauseBtn.addEventListener("click", () => {
       isRunning = false;
+      ring.classList.remove("running");
       clearInterval(timerId);
       timerId = null;
     });
