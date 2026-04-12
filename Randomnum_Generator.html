@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Random Number Generator</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg-main: radial-gradient(circle at 20% 20%, #1e3a8a, #0f172a 60%);
+      --card-bg: rgba(15, 23, 42, 0.78);
+      --glass-border: rgba(255, 255, 255, 0.08);
+
+      --primary: #22c55e;
+      --primary-glow: rgba(34, 197, 94, 0.6);
+
+      --secondary: #3b82f6;
+      --secondary-glow: rgba(59, 130, 246, 0.5);
+
+      --danger: #ef4444;
+
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+
+      --radius-xl: 22px;
+      --shadow-deep: 0 30px 80px rgba(0, 0, 0, 0.6);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: clamp(12px, 3vw, 24px);
+      font-family: "Poppins", sans-serif;
+      background: var(--bg-main);
+      color: var(--text-main);
+    }
+
+    .wrapper {
+      max-width: 640px;
+      width: 100%;
+    }
+
+    .card {
+      background: var(--card-bg);
+      backdrop-filter: blur(18px);
+      border-radius: 28px;
+      padding: 28px 24px 22px;
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--shadow-deep);
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* ambient glow */
+    .card::before {
+      content: "";
+      position: absolute;
+      width: 420px;
+      height: 420px;
+      background: radial-gradient(circle, rgba(59,130,246,0.32), transparent 60%);
+      top: -160px;
+      right: -160px;
+      animation: floatGlow 8s ease-in-out infinite alternate;
+      z-index: -1;
+    }
+
+    @keyframes floatGlow {
+      0%   { transform: translateY(0); }
+      100% { transform: translateY(26px); }
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .title-block {
+      max-width: 80%;
+    }
+
+    .title {
+      font-size: 1.6rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      margin-bottom: 4px;
+    }
+
+    .subtitle {
+      font-size: 0.86rem;
+      color: var(--text-muted);
+    }
+
+    .badge {
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.6);
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: var(--text-muted);
+    }
+
+    form {
+      margin-top: 10px;
+    }
+
+    .field-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    label {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .input-wrapper {
+      position: relative;
+    }
+
+    input[type="number"] {
+      width: 100%;
+      padding: 10px 34px 10px 12px;
+      border-radius: 12px;
+      border: 1px solid rgba(148, 163, 184, 0.3);
+      background: rgba(30, 41, 59, 0.92);
+      color: var(--text-main);
+      font-size: 0.9rem;
+      outline: none;
+      transition: border 0.18s ease, box-shadow 0.18s ease, transform 0.08s ease;
+    }
+
+    input[type="number"]:focus {
+      border-color: var(--secondary);
+      box-shadow: 0 0 12px var(--secondary-glow);
+      transform: translateY(-1px);
+    }
+
+    input[type="number"]::placeholder {
+      color: rgba(148, 163, 184, 0.75);
+    }
+
+    .input-hint {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+
+    .actions-row {
+      display: flex;
+      gap: 10px;
+      margin-top: 8px;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+    }
+
+    #generateBtn {
+      flex: 1.2;
+      border: none;
+      border-radius: 999px;
+      padding: 10px 16px;
+      background: linear-gradient(135deg, #22c55e, #16a34a);
+      color: #022c22;
+      font-weight: 700;
+      font-size: 0.94rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      box-shadow: 0 12px 30px var(--primary-glow);
+      transition: transform 0.12s ease, box-shadow 0.16s ease, filter 0.16s ease;
+    }
+
+    #generateBtn:hover {
+      transform: translateY(-2px) scale(1.03);
+      box-shadow: 0 16px 40px var(--primary-glow);
+      filter: brightness(1.04);
+    }
+
+    #generateBtn:active {
+      transform: translateY(0) scale(0.99);
+      box-shadow: 0 8px 22px rgba(34, 197, 94, 0.55);
+      filter: brightness(0.98);
+    }
+
+    #clearBtn {
+      flex: 0.8;
+      border-radius: 999px;
+      padding: 9px 12px;
+      border: 1px solid rgba(148, 163, 184, 0.55);
+      background: rgba(15, 23, 42, 0.92);
+      color: var(--text-muted);
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+
+    #clearBtn:hover {
+      background: rgba(59,130,246,0.1);
+      color: var(--text-main);
+      border-color: var(--secondary);
+    }
+
+    .auto-row {
+      margin-top: 12px;
+      padding: 10px 11px;
+      border-radius: 16px;
+      border: 1px dashed rgba(148, 163, 184, 0.6);
+      background: rgba(15, 23, 42, 0.9);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    #autoBtn {
+      border-radius: 999px;
+      padding: 8px 12px;
+      border: 1px solid rgba(59,130,246,0.5);
+      background: rgba(15, 23, 42, 0.92);
+      color: var(--text-main);
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.13em;
+      transition: background 0.22s ease, border-color 0.22s ease, color 0.22s ease, box-shadow 0.18s ease, transform 0.1s ease;
+    }
+
+    #autoBtn.running {
+      background: linear-gradient(135deg, #3b82f6, #2563eb);
+      border-color: transparent;
+      color: #eff6ff;
+      box-shadow: 0 0 20px var(--secondary-glow);
+      transform: translateY(-1px);
+    }
+
+    .auto-status {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+    }
+
+    .error {
+      margin-top: 8px;
+      font-size: 0.78rem;
+      color: var(--danger);
+      display: none;
+      padding: 6px 9px;
+      border-radius: 999px;
+      background: rgba(239,68,68,0.08);
+      border: 1px solid rgba(239,68,68,0.5);
+    }
+
+    .error.visible {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .result {
+      margin-top: 20px;
+      padding: 20px 18px 14px;
+      border-radius: 22px;
+      background: linear-gradient(135deg, rgba(34,197,94,0.16), rgba(59,130,246,0.16));
+      border: 1px solid rgba(34,197,94,0.55);
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+      display: none;
+    }
+
+    .result.visible {
+      display: block;
+      animation: cardPop 0.26s ease-out;
+    }
+
+    .result::after {
+      content: "";
+      position: absolute;
+      width: 130%;
+      height: 130%;
+      background: radial-gradient(circle, rgba(34,197,94,0.35), transparent 60%);
+      animation: pulseGlow 2.5s infinite;
+      z-index: -1;
+      top: -10%;
+      left: -15%;
+    }
+
+    @keyframes pulseGlow {
+      0%   { transform: scale(0.9); opacity: 0.65; }
+      50%  { transform: scale(1.08); opacity: 0.35; }
+      100% { transform: scale(0.9); opacity: 0.65; }
+    }
+
+    @keyframes cardPop {
+      0%   { transform: scale(0.92); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    .result-label {
+      font-size: 0.76rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: #bbf7d0;
+      margin-bottom: 4px;
+    }
+
+    .result-value {
+      font-size: 3rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      color: #22c55e;
+      text-shadow: 0 0 12px var(--primary-glow);
+      min-height: 3.2rem;
+    }
+
+    /* SLOT / ROLLING EFFECT */
+    .result-value.rolling {
+      animation: slotShake 0.08s linear infinite;
+      filter: blur(1px) brightness(1.15);
+      color: #a5b4fc;
+      text-shadow: 0 0 16px rgba(129, 140, 248, 0.7);
+    }
+
+    @keyframes slotShake {
+      0%   { transform: translateY(-2px); }
+      50%  { transform: translateY(2px); }
+      100% { transform: translateY(-2px); }
+    }
+
+    .result-meta {
+      margin-top: 4px;
+      font-size: 0.8rem;
+      color: rgba(226, 232, 240, 0.9);
+    }
+
+    .footer-note {
+      margin-top: 10px;
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      text-align: center;
+    }
+
+    @media (max-width: 520px) {
+      .card {
+        padding: 22px 18px 18px;
+        border-radius: 24px;
+      }
+
+      .title {
+        font-size: 1.35rem;
+      }
+
+      .field-row {
+        grid-template-columns: 1fr;
+      }
+
+      .result-value {
+        font-size: 2.4rem;
+      }
+
+      .actions-row {
+        flex-direction: column;
+      }
+
+      #generateBtn,
+      #clearBtn {
+        width: 100%;
+      }
+    }
+    /* Remove default white spinner box (Chrome, Edge, Safari) */
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+
+    /* Custom dark spinner (replaces native one) */
+    .input-wrapper {
+      position: relative;
+    }
+
+    /* Small pill on the right with black arrows */
+    .spin-controls {
+      position: absolute;
+      right: 6px;
+      top: 50%;
+      transform: translateY(-50%);
+      display: flex;
+      flex-direction: column;
+      background: rgba(15, 23, 42, 0.98);
+      border-radius: 10px;
+      border: 1px solid rgba(148, 163, 184, 0.45);
+      overflow: hidden;
+      box-shadow: 0 0 8px rgba(2, 6, 23, 0.7);
+    }
+
+    .spin-btn {
+      width: 18px;
+      height: 12px;
+      padding: 0;
+      border: none;
+      background: transparent;
+      font-size: 0.7rem;
+      line-height: 1;
+      color: #e2e8f0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .spin-btn:hover {
+      background: rgba(148, 163, 184, 0.22);
+    }
+
+    .spin-btn:active {
+      background: rgba(59, 130, 246, 0.4);
+    }
+  </style>
+</head>
+<body>
+  <div class="wrapper">
+    <section class="card" aria-label="Random number generator">
+      <header class="card-header">
+        <div class="title-block">
+          <div class="title">Random Number</div>
+          <p class="subtitle">
+            Enter a minimum and maximum value to generate a fair random integer
+            between them (inclusive).
+          </p>
+        </div>
+      </header>
+
+      <form id="randomForm" autocomplete="off">
+        <div class="field-row">
+          <div class="field">
+            <label for="min">Minimum</label>
+            <div class="input-wrapper">
+              <input
+                type="number"
+                id="min"
+                placeholder="e.g. 1"
+                inputmode="numeric"
+              />
+              <div class="spin-controls">
+                <button type="button" class="spin-btn spin-up">▲</button>
+                <button type="button" class="spin-btn spin-down">▼</button>
+              </div>
+            </div>
+            <span class="input-hint">Lower bound (included)</span>
+          </div>
+          <div class="field">
+            <label for="max">Maximum</label>
+            <div class="input-wrapper">
+              <input
+                type="number"
+                id="max"
+                placeholder="e.g. 100"
+                inputmode="numeric"
+              />
+              <div class="spin-controls">
+                <button type="button" class="spin-btn spin-up">▲</button>
+                <button type="button" class="spin-btn spin-down">▼</button>
+              </div>
+            </div>
+            <span class="input-hint">Upper bound (included)</span>
+          </div>
+        </div>
+
+        <div class="actions-row">
+          <button type="submit" id="generateBtn">Generate</button>
+          <button type="button" id="clearBtn">Reset</button>
+        </div>
+
+        <p id="errorMsg" class="error" aria-live="assertive">
+          <span>⚠</span>
+          <span class="error-text"></span>
+        </p>
+
+        <div class="auto-row">
+          <button type="button" id="autoBtn">Start Auto (2-3s)</button>
+          <div id="autoStatus" class="auto-status">
+            Auto mode is off.
+          </div>
+        </div>
+      </form>
+
+      <div id="resultBox" class="result" aria-live="polite">
+        <div class="result-label">Random Result</div>
+        <div id="resultValue" class="result-value">–</div>
+        <div class="result-meta">
+          From <span id="rangeMin">–</span> to <span id="rangeMax">–</span>, inclusive.
+        </div>
+      </div>
+
+      <p class="footer-note">
+        Tip: change the range and click Generate, or use Auto to keep rolling
+        every 2-3 seconds until you stop it.
+      </p>
+    </section>
+  </div>
+
+  <script>
+    // Inclusive integer random
+    function getRandomIntInclusive(min, max) {
+      const low = Math.ceil(min);
+      const high = Math.floor(max);
+      return Math.floor(Math.random() * (high - low + 1)) + low;
+    }
+
+    // DOM
+    const form = document.getElementById("randomForm");
+    const minInput = document.getElementById("min");
+    const maxInput = document.getElementById("max");
+    const errorMsg = document.getElementById("errorMsg");
+    const errorText = errorMsg.querySelector(".error-text");
+    const resultBox = document.getElementById("resultBox");
+    const resultValue = document.getElementById("resultValue");
+    const rangeMin = document.getElementById("rangeMin");
+    const rangeMax = document.getElementById("rangeMax");
+    const clearBtn = document.getElementById("clearBtn");
+
+    const autoBtn = document.getElementById("autoBtn");
+    const autoStatus = document.getElementById("autoStatus");
+
+    let autoTimeoutId = null;
+    let autoRunning = false;
+    let isRolling = false;
+
+    // Error helpers
+    function showError(message) {
+      errorText.textContent = message;
+      errorMsg.classList.add("visible");
+    }
+
+    function clearError() {
+      errorText.textContent = "";
+      errorMsg.classList.remove("visible");
+    }
+
+    // Slot-style rolling animation
+    function rollToResult(finalValue, min, max) {
+      resultBox.classList.add("visible");
+
+      // stop any previous roll
+      isRolling = true;
+      resultValue.classList.add("rolling");
+
+      const duration = 1000; // ms
+      const start = performance.now();
+
+      function frame(now) {
+        const elapsed = now - start;
+
+        if (elapsed >= duration) {
+          // finish
+          resultValue.classList.remove("rolling");
+          resultValue.textContent = finalValue;
+          isRolling = false;
+          return;
+        }
+
+        // change number every ~60ms
+        if (elapsed < duration) {
+          resultValue.textContent = getRandomIntInclusive(min, max);
+        }
+        requestAnimationFrame(frame);
+      }
+
+      requestAnimationFrame(frame);
+    }
+
+    function showResult(value, min, max) {
+      rangeMin.textContent = min;
+      rangeMax.textContent = max;
+      rollToResult(value, min, max);
+    }
+
+    function validateRange() {
+      clearError();
+      const minRaw = minInput.value.trim();
+      const maxRaw = maxInput.value.trim();
+
+      if (minRaw === "" || maxRaw === "") {
+        showError("Both minimum and maximum values are required.");
+        return null;
+      }
+
+      const min = Number(minRaw);
+      const max = Number(maxRaw);
+
+      if (!Number.isFinite(min) || !Number.isFinite(max)) {
+        showError("Please enter valid numeric values.");
+        return null;
+      }
+
+      if (!Number.isInteger(min) || !Number.isInteger(max)) {
+        showError("Please enter integers only (no decimals).");
+        return null;
+      }
+
+      if (min > max) {
+        showError("Minimum cannot be greater than maximum.");
+        return null;
+      }
+
+      if (max - min > 1e9) {
+        showError("Range is too large. Try a smaller difference between min and max.");
+        return null;
+      }
+
+      return { min, max };
+    }
+
+    // Auto mode helpers
+    function updateAutoUI() {
+      if (autoRunning) {
+        autoBtn.textContent = "Stop Auto";
+        autoBtn.classList.add("running");
+        autoStatus.textContent = "Auto mode: generating every 2-3 seconds.";
+      } else {
+        autoBtn.textContent = "Start Auto (2-3s)";
+        autoBtn.classList.remove("running");
+        autoStatus.textContent = "Auto mode is off.";
+      }
+    }
+
+    function stopAuto() {
+      autoRunning = false;
+      if (autoTimeoutId !== null) {
+        clearTimeout(autoTimeoutId);
+        autoTimeoutId = null;
+      }
+      updateAutoUI();
+    }
+
+    function scheduleNextAutoRoll() {
+      if (!autoRunning) return;
+
+      const delay = 2000 + Math.random() * 1000; // 2-3s
+
+      autoTimeoutId = setTimeout(() => {
+        const range = validateRange();
+        if (!range) {
+          stopAuto();
+          return;
+        }
+        const value = getRandomIntInclusive(range.min, range.max);
+        showResult(value, range.min, range.max);
+        scheduleNextAutoRoll();
+      }, delay);
+    }
+
+    // Events
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      const range = validateRange();
+      if (!range) {
+        stopAuto();
+        return;
+      }
+      const value = getRandomIntInclusive(range.min, range.max);
+      showResult(value, range.min, range.max);
+    });
+
+    clearBtn.addEventListener("click", () => {
+      minInput.value = "";
+      maxInput.value = "";
+      clearError();
+      resultBox.classList.remove("visible");
+      stopAuto();
+      resultValue.classList.remove("rolling");
+      resultValue.textContent = "–";
+      minInput.focus();
+    });
+
+    autoBtn.addEventListener("click", () => {
+      if (autoRunning) {
+        stopAuto();
+        return;
+      }
+
+      const range = validateRange();
+      if (!range) return;
+
+      autoRunning = true;
+      updateAutoUI();
+
+      const value = getRandomIntInclusive(range.min, range.max);
+      showResult(value, range.min, range.max);
+      scheduleNextAutoRoll();
+    });
+
+    // --- Custom spinner behaviour for number inputs ---
+    function attachCustomSpinner() {
+      document.querySelectorAll(".input-wrapper").forEach((wrapper) => {
+        const input = wrapper.querySelector('input[type="number"]');
+        const up = wrapper.querySelector(".spin-up");
+        const down = wrapper.querySelector(".spin-down");
+        if (!input || !up || !down) return;
+
+        function adjust(delta) {
+          let value = input.value.trim() === "" ? 0 : Number(input.value);
+          if (!Number.isFinite(value)) value = 0;
+          value += delta;
+          input.value = value;
+        }
+
+        up.addEventListener("click", () => adjust(+1));
+        down.addEventListener("click", () => adjust(-1));
+      });
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      minInput.focus();
+      attachCustomSpinner();
+    });
+  </script>
+</body>
+</html>

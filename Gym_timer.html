@@ -1,0 +1,1031 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Gym Interval Timer</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #020617;
+      --text: #f9fafb;
+      --muted: #9ca3af;
+      --input-bg: #020617;
+      --border: #1f2937;
+      --work: #22c55e;      /* green */
+      --work-soft: #4ade80;
+      --rest: #fb923c;      /* orange */
+      --rest-soft: #fed7aa;
+      --danger: #ef4444;    /* red */
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: "Manrope", "Segoe UI", sans-serif;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: 0.75rem;
+      background: radial-gradient(circle at top, #111827, #020617 60%, #000);
+      color: var(--text);
+      transition: background 0.4s ease;
+    }
+
+    body.phase-activity {
+      background: radial-gradient(circle at top, #0f172a, #020617 60%, #000);
+    }
+
+    body.phase-rest {
+      background: radial-gradient(circle at top, #1a1625, #020617 60%, #000);
+    }
+
+    .app {
+      width: 100%;
+      max-width: 680px;
+      padding: 1.4rem 1rem 2rem;
+    }
+
+    .card {
+      position: relative;
+      background: radial-gradient(circle at top left, #111827 0, #020617 55%);
+      border-radius: 1.6rem;
+      padding: 1.5rem 1.3rem 1.8rem;
+      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.7);
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      backdrop-filter: blur(16px);
+      overflow: hidden;
+    }
+
+    .card::before {
+      content: "";
+      position: absolute;
+      inset: -40%;
+      opacity: 0;
+      pointer-events: none;
+      mix-blend-mode: screen;
+      transition: opacity 0.4s ease;
+      background: radial-gradient(circle at 20% -10%, rgba(74, 222, 128, 0.28), transparent 60%);
+    }
+
+    body.phase-rest .card::before {
+      background: radial-gradient(circle at 20% -10%, rgba(251, 146, 60, 0.28), transparent 60%);
+    }
+
+    body.workout-mode.phase-activity .card::before,
+    body.workout-mode.phase-rest .card::before {
+      opacity: 1;
+    }
+
+    .header {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+      margin-bottom: 1.1rem;
+      transition: transform 0.25s ease, opacity 0.25s ease;
+      position: relative;
+      z-index: 1;
+    }
+
+    .title {
+      font-size: clamp(1.4rem, 4.6vw, 1.7rem);
+      font-weight: 800;
+      letter-spacing: 0.05em;
+    }
+
+    .subtitle {
+      font-size: 0.82rem;
+      color: var(--muted);
+      max-width: 18rem;
+    }
+
+    .chip-row {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      margin-top: 0.2rem;
+    }
+
+    .chip {
+      padding: 0.25rem 0.7rem;
+      border-radius: 999px;
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      border: 1px solid rgba(148, 163, 184, 0.8);
+      color: var(--muted);
+    }
+
+    /* Inputs */
+
+    .inputs {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      margin-bottom: 1.25rem;
+      transition: transform 0.25s ease, opacity 0.25s ease, max-height 0.3s ease, margin 0.25s ease;
+      max-height: 520px;
+    }
+
+    .input-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.22rem;
+    }
+
+    .input-label {
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.11em;
+      color: var(--muted);
+    }
+
+    .input-row {
+      display: flex;
+      align-items: center;
+      background: var(--input-bg);
+      border-radius: 999px;
+      padding: 0.33rem 0.95rem;
+      border: 1px solid rgba(55, 65, 81, 0.95);
+      gap: 0.4rem;
+    }
+
+    .input-row input {
+      border: none;
+      background: transparent;
+      color: var(--text);
+      font-size: 0.96rem;
+      padding: 0.25rem 0;
+      outline: none;
+      appearance: textfield;
+      -moz-appearance: textfield;
+    }
+
+    .input-row input[type="text"] {
+      text-align: left;
+      flex: 1;
+    }
+
+    .input-row input::-webkit-outer-spin-button,
+    .input-row input::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+
+    .inputs-row-two {
+      display: grid;
+      grid-template-columns: minmax(0, 2.2fr) minmax(0, 1fr);
+      gap: 0.75rem;
+    }
+
+    /* === Segmented time input (number + unit) === */
+
+    .time-input {
+      display: flex;
+      align-items: stretch;
+      background: var(--input-bg);
+      border-radius: 999px;
+      border: 1px solid rgba(55, 65, 81, 0.95);
+      overflow: hidden;
+    }
+
+    /* Activity narrower than rest */
+    .time-input-activity {
+      max-width: 280px;
+    }
+
+    .time-input-rest {
+      max-width: 280px;
+    }
+
+    .time-number {
+      flex: 1;
+      padding: 0.4rem 0.9rem;
+      border: none;
+      background: transparent;
+      color: var(--text);
+      font-size: 0.96rem;
+      text-align: center;
+      outline: none;
+      appearance: textfield;
+      -moz-appearance: textfield;
+    }
+
+    .time-number::-webkit-outer-spin-button,
+    .time-number::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+
+    .time-unit-wrap {
+      flex: 0 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding-inline: 0.2rem;
+      border-left: 1px solid rgba(55, 65, 81, 0.95);
+      background: #020617;
+    }
+
+    .time-unit {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.78rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 0.25rem 0.8rem;
+      outline: none;
+      appearance: none;
+      background-image:
+        linear-gradient(45deg, transparent 50%, #6b7280 50%),
+        linear-gradient(135deg, #6b7280 50%, transparent 50%);
+      background-position: calc(100% - 9px) 50%, calc(100% - 5px) 50%;
+      background-size: 4px 4px, 4px 4px;
+      background-repeat: no-repeat;
+    }
+
+    .input-suffix {
+      font-size: 0.76rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .input-group-cycles .input-row {
+      justify-content: flex-start;
+    }
+
+    .input-group-cycles .input-number {
+      max-width: 70px;
+      text-align: center;
+    }
+
+    /* Timer section */
+
+    .timer-section {
+      position: relative;
+      z-index: 1;
+      margin-bottom: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .phase-pill {
+      align-self: flex-start;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.38rem 0.9rem;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      border: 1px solid rgba(148, 163, 184, 0.55);
+      background: rgba(15, 23, 42, 0.85);
+    }
+
+    .phase-dot {
+      width: 0.55rem;
+      height: 0.55rem;
+      border-radius: 999px;
+      background: var(--work);
+      box-shadow: 0 0 12px rgba(34, 197, 94, 0.9);
+    }
+
+    .phase-pill.rest .phase-dot {
+      background: var(--rest);
+      box-shadow: 0 0 12px rgba(248, 113, 113, 0.95);
+    }
+
+    .phase-pill span:last-child {
+      color: var(--muted);
+    }
+
+    .dual-timers {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      justify-content: space-between;
+      margin-top: 0.3rem;
+    }
+
+    .timer-circle {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    .circle {
+      width: clamp(110px, 32vw, 140px);
+      aspect-ratio: 1 / 1;
+      border-radius: 50%;
+      border: 2px solid #1f2937;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at top, #020617, #000 65%);
+      box-shadow: 0 0 0 0 rgba(0, 0, 0, 0);
+      transition: box-shadow 0.25s ease, border-color 0.25s ease;
+    }
+
+    .circle-time {
+      font-size: clamp(1.3rem, 5vw, 1.65rem);
+      font-weight: 700;
+      letter-spacing: 0.08em;
+    }
+
+    /* Activity red, Rest green */
+    body.phase-activity .timer-circle-activity .circle {
+      box-shadow: 0 0 24px rgba(239, 68, 68, 0.7);
+      border-color: rgba(239, 68, 68, 0.85);
+    }
+
+    body.phase-rest .timer-circle-rest .circle {
+      box-shadow: 0 0 24px rgba(34, 197, 94, 0.7);
+      border-color: rgba(34, 197, 94, 0.9);
+    }
+
+    .circle-label {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .phase-text {
+      font-size: 0.88rem;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    .phase-text strong {
+      color: var(--work);
+    }
+
+    .phase-text.rest strong {
+      color: var(--rest);
+    }
+
+    .progress-wrap {
+      margin-top: 0.8rem;
+    }
+
+    .progress-label-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.76rem;
+      color: var(--muted);
+      margin-bottom: 0.28rem;
+    }
+
+    .progress-bar {
+      position: relative;
+      height: 0.5rem;
+      border-radius: 999px;
+      background: #020617;
+      overflow: hidden;
+      border: 1px solid rgba(55, 65, 81, 0.95);
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--work), var(--work-soft));
+      transition: width 0.2s linear;
+    }
+
+    .progress-fill.rest {
+      background: linear-gradient(90deg, var(--rest), var(--rest-soft));
+    }
+
+    /* Footer */
+
+    .footer-row {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 0.75rem;
+      margin-top: 0.9rem;
+    }
+
+    .cycle-info {
+      font-size: 0.82rem;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.55rem;
+      width: 100%;
+    }
+
+    .btn {
+      border: none;
+      cursor: pointer;
+      border-radius: 999px;
+      padding: 0.7rem 1.3rem;
+      font-size: 0.9rem;
+      font-weight: 600;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.35rem;
+      transition: transform 0.08s ease, box-shadow 0.08s ease, opacity 0.08s ease;
+      white-space: nowrap;
+      flex: 1 1 170px;
+    }
+
+    .btn-primary {
+      background: radial-gradient(circle at top, var(--work-soft), var(--work));
+      color: #022c22;
+      box-shadow: 0 12px 30px rgba(34, 197, 94, 0.75);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 16px 34px rgba(34, 197, 94, 0.9);
+    }
+
+    .btn-primary:active {
+      transform: translateY(1px) scale(0.97);
+      box-shadow: 0 7px 20px rgba(34, 197, 94, 0.6);
+    }
+
+    .btn-ghost {
+      background: rgba(15, 23, 42, 0.8);
+      color: var(--muted);
+      border: 1px solid rgba(75, 85, 99, 0.95);
+    }
+
+    .btn-ghost:hover {
+      border-color: rgba(148, 163, 184, 1);
+      color: #e5e7eb;
+      transform: translateY(-1px);
+    }
+
+    .btn-ghost:active {
+      transform: translateY(1px) scale(0.97);
+    }
+
+    .btn[disabled] {
+      opacity: 0.6;
+      cursor: not-allowed;
+      transform: none;
+      box-shadow: none;
+    }
+
+    .error {
+      margin-top: 0.55rem;
+      color: var(--danger);
+      font-size: 0.78rem;
+      min-height: 1rem;
+    }
+
+    /* Workout mode transforms */
+
+    body.workout-mode .header {
+      opacity: 0.85;
+      transform: translateY(-4px) scale(0.97);
+    }
+
+    body.workout-mode .subtitle {
+      opacity: 0;
+      height: 0;
+      margin: 0;
+      overflow: hidden;
+    }
+
+    body.workout-mode .inputs {
+      transform: translateY(-6px);
+      opacity: 0;
+      max-height: 0;
+      margin-bottom: 0;
+      pointer-events: none;
+    }
+
+    body.workout-mode .timer-section {
+      margin-top: 0.2rem;
+    }
+
+    @media (max-width: 560px) {
+      body {
+        padding: 0.5rem;
+      }
+
+      .app {
+        padding: 0.7rem 0.25rem 1rem;
+      }
+
+      .card {
+        border-radius: 1.2rem;
+        padding: 1.2rem 0.95rem 1.3rem;
+      }
+
+      .chip-row {
+        justify-content: flex-start;
+      }
+
+      .inputs-row-two {
+        grid-template-columns: 1fr;
+      }
+
+      .time-input-activity,
+      .time-input-rest {
+        max-width: 100%;
+      }
+
+      .input-group-cycles .input-row {
+        max-width: 100%;
+      }
+
+      .dual-timers {
+        flex-direction: column;
+        align-items: center;
+      }
+
+      .timer-circle {
+        width: 100%;
+      }
+
+      .cycle-info {
+        text-align: center;
+      }
+    }
+
+    @media (min-width: 640px) {
+      body {
+        align-items: center;
+      }
+
+      .app {
+        padding: 2rem 1.8rem 2.6rem;
+      }
+
+      .card {
+        padding: 1.7rem 1.9rem 2rem;
+        border-radius: 1.8rem;
+      }
+
+      .header {
+        flex-direction: row;
+        justify-content: space-between;
+        align-items: flex-start;
+      }
+
+      .inputs-row-two {
+        grid-template-columns: minmax(0, 2.3fr) minmax(0, 1fr);
+      }
+
+      .input-group-cycles {
+        align-self: flex-end;
+      }
+
+      .input-group-cycles .input-row {
+        max-width: 190px;
+      }
+
+      .dual-timers .circle {
+        width: 135px;
+        height: 135px;
+      }
+
+      .footer-row {
+        flex-direction: row;
+        align-items: center;
+      }
+
+      .cycle-info {
+        text-align: left;
+      }
+
+      .time-input-rest {
+        max-width: 300px;
+      }
+
+      .time-input-activity {
+        max-width: 280px;
+      }
+    }
+  </style>
+</head>
+<body class="phase-activity">
+  <div class="app">
+    <div class="card">
+      <div class="header">
+        <div>
+          <div class="title">Gym Interval Timer</div>
+          <div class="subtitle">
+            Hit start and focus on the reps — the timer handles the rest.
+          </div>
+        </div>
+        <div class="chip-row">
+          <div class="chip">Dual phase · sets</div>
+        </div>
+      </div>
+
+      <div class="inputs">
+        <!-- Title -->
+        <div class="input-group">
+          <div class="input-label">Title</div>
+          <div class="input-row">
+            <input type="text" id="titleInput" placeholder="e.g. Chest day warmup" />
+          </div>
+        </div>
+
+        <!-- Activity time (segmented) -->
+        <div class="input-group ">
+          <div class="input-label">Activity time</div>
+          <div class="time-input time-input-activity">
+            <input
+              type="number"
+              id="activitySeconds"
+              class="time-number"
+              min="1"
+              value="40"
+              inputmode="numeric"
+            />
+            <div class="time-unit-wrap">
+              <select id="activityUnit" class="time-unit">
+                <option value="sec">SEC</option>
+                <option value="min">MIN</option>
+                <option value="hr">HR</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Rest + cycles row -->
+        <div class="inputs-row-two">
+          <div class="input-group">
+            <div class="input-label">Rest time</div>
+            <div class="time-input time-input-rest">
+              <input
+                type="number"
+                id="restSeconds"
+                class="time-number"
+                min="1"
+                value="60"
+                inputmode="numeric"
+              />
+              <div class="time-unit-wrap">
+                <select id="restUnit" class="time-unit">
+                  <option value="sec">SEC</option>
+                  <option value="min">MIN</option>
+                  <option value="hr">HR</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="input-group input-group-cycles">
+            <div class="input-label">Cycles</div>
+            <div class="input-row">
+              <input
+                type="number"
+                id="cycles"
+                class="input-number"
+                min="1"
+                value="5"
+                inputmode="numeric"
+              />
+              <div class="input-suffix">sets</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Exercise -->
+        <div class="input-group">
+          <div class="input-label">Exercise</div>
+          <div class="input-row">
+            <input
+              type="text"
+              id="exerciseName"
+              placeholder="e.g. Push ups"
+            />
+          </div>
+        </div>
+      </div>
+
+      <div class="timer-section">
+        <div class="phase-pill" id="phasePill">
+          <div class="phase-dot"></div>
+          <span id="phaseLabel">Activity</span>
+          <span>•</span>
+          <span id="phaseHint">Push / work phase</span>
+        </div>
+
+        <div class="dual-timers">
+          <div class="timer-circle timer-circle-activity">
+            <div class="circle">
+              <span class="circle-time" id="activityCircleTime">00:40</span>
+            </div>
+            <div class="circle-label">Activity time</div>
+          </div>
+          <div class="timer-circle timer-circle-rest">
+            <div class="circle">
+              <span class="circle-time" id="restCircleTime">01:00</span>
+            </div>
+            <div class="circle-label">Rest time</div>
+          </div>
+        </div>
+
+        <div class="phase-text" id="phaseText">
+          Current: <strong>Activity</strong> – work.
+        </div>
+
+        <div class="progress-wrap">
+          <div class="progress-label-row">
+            <span>Phase progress</span>
+            <span id="progressLabelRight">0%</span>
+          </div>
+          <div class="progress-bar">
+            <div class="progress-fill" id="progressFill"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="footer-row">
+        <div class="cycle-info" id="cycleInfo">Cycle 0 / 5</div>
+        <div class="btn-row">
+          <button class="btn btn-primary" id="startPauseBtn">
+            ▶ Start
+          </button>
+          <button class="btn btn-ghost" id="resetBtn">Reset</button>
+        </div>
+      </div>
+
+      <div class="error" id="errorMsg"></div>
+    </div>
+  </div>
+
+  <script>
+    const activityInput = document.getElementById("activitySeconds");
+    const restInput = document.getElementById("restSeconds");
+    const cyclesInput = document.getElementById("cycles");
+    const exerciseInput = document.getElementById("exerciseName");
+    const activityUnitSelect = document.getElementById("activityUnit");
+    const restUnitSelect = document.getElementById("restUnit");
+
+    const phasePill = document.getElementById("phasePill");
+    const phaseLabel = document.getElementById("phaseLabel");
+    const phaseHint = document.getElementById("phaseHint");
+    const phaseText = document.getElementById("phaseText");
+
+    const activityCircleTime = document.getElementById("activityCircleTime");
+    const restCircleTime = document.getElementById("restCircleTime");
+    const progressFill = document.getElementById("progressFill");
+    const progressLabelRight = document.getElementById("progressLabelRight");
+
+    const cycleInfo = document.getElementById("cycleInfo");
+    const startPauseBtn = document.getElementById("startPauseBtn");
+    const resetBtn = document.getElementById("resetBtn");
+    const errorMsg = document.getElementById("errorMsg");
+
+    let timerId = null;
+    let isRunning = false;
+
+    let activitySeconds = 40;
+    let restSeconds = 60;
+    let totalCycles = 5;
+
+    let currentCycle = 0;
+    let currentPhase = "activity"; // "activity" or "rest"
+    let phaseRemaining = activitySeconds;
+    let phaseTotal = activitySeconds;
+
+    function setBodyPhase(phase) {
+      document.body.classList.toggle("phase-activity", phase === "activity");
+      document.body.classList.toggle("phase-rest", phase === "rest");
+    }
+
+    function unitToSeconds(unit) {
+      if (unit === "min") return 60;
+      if (unit === "hr") return 3600;
+      return 1;
+    }
+
+    function formatTime(sec) {
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      const mm = m.toString().padStart(2, "0");
+      const ss = s.toString().padStart(2, "0");
+      return `${mm}:${ss}`;
+    }
+
+    function getExerciseLabel() {
+      const name = exerciseInput.value.trim();
+      if (!name) return "work";
+      return name;
+    }
+
+    function readInputs() {
+      const actValue = parseInt(activityInput.value, 10);
+      const restValue = parseInt(restInput.value, 10);
+      totalCycles = parseInt(cyclesInput.value, 10);
+
+      if (
+        isNaN(actValue) ||
+        actValue <= 0 ||
+        isNaN(restValue) ||
+        restValue <= 0 ||
+        isNaN(totalCycles) ||
+        totalCycles <= 0
+      ) {
+        showError("All values must be positive numbers.");
+        return false;
+      }
+
+      const actMult = unitToSeconds(activityUnitSelect.value);
+      const restMult = unitToSeconds(restUnitSelect.value);
+
+      activitySeconds = actValue * actMult;
+      restSeconds = restValue * restMult;
+
+      hideError();
+      return true;
+    }
+
+    function updateDisplays() {
+      if (currentPhase === "activity") {
+        activityCircleTime.textContent = formatTime(phaseRemaining);
+        restCircleTime.textContent = formatTime(restSeconds);
+      } else {
+        activityCircleTime.textContent = formatTime(activitySeconds);
+        restCircleTime.textContent = formatTime(phaseRemaining);
+      }
+    }
+
+    function updateProgress() {
+      const ratio = Math.max(
+        0,
+        Math.min(1, 1 - phaseRemaining / phaseTotal || 0)
+      );
+      const pct = Math.round(ratio * 100);
+      progressFill.style.width = `${pct}%`;
+      progressLabelRight.textContent = `${pct}%`;
+    }
+
+    function updateCycleInfo() {
+      cycleInfo.textContent = `Cycle ${currentCycle} / ${totalCycles}`;
+    }
+
+    function showError(msg) {
+      errorMsg.textContent = msg;
+    }
+
+    function hideError() {
+      errorMsg.textContent = "";
+    }
+
+    function lockInputs(lock) {
+      activityInput.disabled = lock;
+      restInput.disabled = lock;
+      cyclesInput.disabled = lock;
+      exerciseInput.disabled = lock;
+      activityUnitSelect.disabled = lock;
+      restUnitSelect.disabled = lock;
+    }
+
+    function enterWorkoutMode() {
+      document.body.classList.add("workout-mode");
+    }
+
+    function exitWorkoutMode() {
+      document.body.classList.remove("workout-mode");
+    }
+
+    function setPhase(phase) {
+      currentPhase = phase;
+      setBodyPhase(phase);
+
+      const exerciseLabel = getExerciseLabel();
+
+      if (phase === "activity") {
+        phaseTotal = activitySeconds;
+        phaseRemaining = activitySeconds;
+        phasePill.classList.remove("rest");
+        phaseText.classList.remove("rest");
+        progressFill.classList.remove("rest");
+        phaseLabel.textContent = "Activity";
+        phaseHint.textContent = "Push / work phase";
+        phaseText.innerHTML = `Current: <strong>Activity</strong> – ${exerciseLabel}.`;
+      } else {
+        phaseTotal = restSeconds;
+        phaseRemaining = restSeconds;
+        phasePill.classList.add("rest");
+        phaseText.classList.add("rest");
+        progressFill.classList.add("rest");
+        phaseLabel.textContent = "Rest";
+        phaseHint.textContent = "Catch breath / recover";
+        phaseText.innerHTML = "Current: <strong>Rest</strong> – recover.";
+      }
+
+      updateDisplays();
+      updateProgress();
+    }
+
+    function resetState() {
+      clearInterval(timerId);
+      timerId = null;
+      isRunning = false;
+      startPauseBtn.textContent = "▶ Start";
+
+      readInputs(); // refresh activitySeconds / restSeconds
+
+      currentCycle = 0;
+      setPhase("activity");
+      updateCycleInfo();
+      lockInputs(false);
+      exitWorkoutMode();
+    }
+
+    function tick() {
+      if (phaseRemaining > 0) {
+        phaseRemaining -= 1;
+        updateDisplays();
+        updateProgress();
+        return;
+      }
+
+      if (currentPhase === "activity") {
+        setPhase("rest");
+      } else {
+        currentCycle += 1;
+        updateCycleInfo();
+
+        if (currentCycle >= totalCycles) {
+          clearInterval(timerId);
+          timerId = null;
+          isRunning = false;
+          startPauseBtn.textContent = "▶ Start";
+          lockInputs(false);
+          exitWorkoutMode();
+          activityCircleTime.textContent = "00:00";
+          restCircleTime.textContent = "00:00";
+          progressFill.style.width = "100%";
+          progressLabelRight.textContent = "100%";
+          return;
+        } else {
+          setPhase("activity");
+        }
+      }
+    }
+
+    function startTimer() {
+      if (!readInputs()) return;
+
+      if (currentCycle === 0 && currentPhase === "activity") {
+        setPhase("activity");
+        updateCycleInfo();
+      }
+
+      lockInputs(true);
+      isRunning = true;
+      startPauseBtn.textContent = "⏸ Pause";
+      enterWorkoutMode();
+
+      if (!timerId) {
+        timerId = setInterval(tick, 1000);
+      }
+    }
+
+    function pauseTimer() {
+      isRunning = false;
+      startPauseBtn.textContent = "▶ Resume";
+      clearInterval(timerId);
+      timerId = null;
+    }
+
+    startPauseBtn.addEventListener("click", () => {
+      if (!isRunning) {
+        startTimer();
+      } else {
+        pauseTimer();
+      }
+    });
+
+    resetBtn.addEventListener("click", () => {
+      resetState();
+    });
+
+    // Initial setup
+    resetState();
+  </script>
+</body>
+</html>

@@ -1,0 +1,32 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "trailingSlash": false,
+  "rewrites": [
+    {
+      "source": "/api/todos/:path*",
+      "destination": "/api/todos?path=:path*"
+    }
+  ],
+  "redirects": [
+    {
+      "source": "/gym-timer",
+      "destination": "/Gym_timer.html",
+      "permanent": false
+    },
+    {
+      "source": "/random-number",
+      "destination": "/Randomnum_Generator.html",
+      "permanent": false
+    },
+    {
+      "source": "/todo",
+      "destination": "/todo-app/",
+      "permanent": false
+    },
+    {
+      "source": "/todo/",
+      "destination": "/todo-app/",
+      "permanent": false
+    }
+  ]
+}

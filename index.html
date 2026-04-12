@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Utilities Hub</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --ink: #0f172a;
+      --muted: #475569;
+      --glass: rgba(255, 255, 255, 0.7);
+      --line: rgba(15, 23, 42, 0.14);
+      --sea: #0ea5e9;
+      --mint: #10b981;
+      --sun: #f59e0b;
+      --brand-a: #0d9488;
+      --brand-b: #0ea5e9;
+      --brand-c: #22c55e;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Space Grotesk", "Segoe UI", sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 10% 15%, rgba(16, 185, 129, 0.26), transparent 35%),
+        radial-gradient(circle at 90% 20%, rgba(14, 165, 233, 0.22), transparent 40%),
+        linear-gradient(130deg, #f8fafc, #dbeafe 52%, #ede9fe);
+      display: grid;
+      place-items: center;
+      padding: clamp(12px, 3vw, 28px);
+    }
+
+    .shell {
+      width: min(940px, 100%);
+      border: 1px solid var(--line);
+      border-radius: 26px;
+      background: var(--glass);
+      backdrop-filter: blur(16px);
+      box-shadow: 0 24px 70px rgba(15, 23, 42, 0.18);
+      overflow: hidden;
+      animation: reveal 0.75s ease;
+    }
+
+    @keyframes reveal {
+      from {
+        opacity: 0;
+        transform: translateY(18px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .hero {
+      padding: clamp(20px, 4vw, 40px);
+      border-bottom: 1px solid var(--line);
+      display: grid;
+      gap: 12px;
+      position: relative;
+    }
+
+    .brand-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .brand-lockup {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-logo {
+      width: 46px;
+      height: 46px;
+      border-radius: 14px;
+      border: 1px solid rgba(15, 23, 42, 0.2);
+      background: linear-gradient(145deg, rgba(13, 148, 136, 0.22), rgba(14, 165, 233, 0.2));
+      display: grid;
+      place-items: center;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7);
+    }
+
+    .brand-meta {
+      display: grid;
+      gap: 1px;
+    }
+
+    .brand-name {
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      margin: 0;
+    }
+
+    .brand-sub {
+      margin: 0;
+      font-size: 0.8rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .tag {
+      width: fit-content;
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.15em;
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(15, 23, 42, 0.2);
+      color: #0b4f47;
+      background: rgba(16, 185, 129, 0.16);
+      font-weight: 600;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(1.6rem, 4vw, 2.4rem);
+      line-height: 1.1;
+      max-width: 18ch;
+    }
+
+    .hero p {
+      margin: 0;
+      color: var(--muted);
+      max-width: 56ch;
+      line-height: 1.45;
+      font-size: clamp(0.95rem, 2.2vw, 1.02rem);
+    }
+
+    .accent-line {
+      width: min(280px, 55vw);
+      height: 6px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--brand-a), var(--brand-b), var(--brand-c));
+      opacity: 0.8;
+    }
+
+    .grid {
+      padding: clamp(16px, 3vw, 26px);
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .tile {
+      text-decoration: none;
+      color: inherit;
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      padding: 18px;
+      background: rgba(255, 255, 255, 0.72);
+      display: grid;
+      gap: 10px;
+      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+
+    .tile:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 16px 38px rgba(15, 23, 42, 0.13);
+      border-color: rgba(15, 23, 42, 0.32);
+    }
+
+    .tile-title {
+      margin: 0;
+      font-size: 1.2rem;
+      font-weight: 700;
+    }
+
+    .tile-desc {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.45;
+      font-size: 0.95rem;
+    }
+
+    .pill {
+      width: fit-content;
+      font-size: 0.7rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      padding: 5px 9px;
+      border-radius: 999px;
+      color: #0b3b2e;
+      background: rgba(16, 185, 129, 0.2);
+      border: 1px solid rgba(16, 185, 129, 0.45);
+    }
+
+    .pill.sun {
+      color: #5a3706;
+      background: rgba(245, 158, 11, 0.2);
+      border-color: rgba(245, 158, 11, 0.45);
+    }
+
+    .pill.sky {
+      color: #0b4a5b;
+      background: rgba(14, 165, 233, 0.18);
+      border-color: rgba(14, 165, 233, 0.44);
+    }
+
+    @media (max-width: 720px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+
+      .brand-row {
+        align-items: flex-start;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell" aria-label="Utilities home">
+    <section class="hero">
+      <div class="brand-row">
+        <div class="brand-lockup" aria-label="Luris brand">
+          <div class="brand-logo" aria-hidden="true">
+            <svg width="28" height="28" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M6 19.5V8.5C6 7.12 7.12 6 8.5 6H19.5" stroke="#0F172A" stroke-width="2.2" stroke-linecap="round"/>
+              <path d="M9.5 22H19.5C20.88 22 22 20.88 22 19.5V9.5" stroke="#0F172A" stroke-width="2.2" stroke-linecap="round"/>
+              <circle cx="18.7" cy="9.3" r="2.2" fill="#0EA5E9"/>
+              <circle cx="9.3" cy="18.7" r="2.2" fill="#10B981"/>
+            </svg>
+          </div>
+          <div class="brand-meta">
+            <p class="brand-name">Sidhartha Utilities</p>
+            <p class="brand-sub">Tools by VySri Services</p>
+          </div>
+        </div>
+      </div>
+      <h1>Mini Utilities Hub</h1>
+      <div class="accent-line" aria-hidden="true"></div>
+      <p>Pick a tool below. Both pages are fully responsive and optimized for desktop, tablet, and mobile screens.</p>
+    </section>
+
+    <section class="grid">
+      <a class="tile" href="/Gym_timer.html">
+        <span class="pill">Workout</span>
+        <h2 class="tile-title">Gym Interval Timer</h2>
+        <p class="tile-desc">Set activity/rest durations and cycles, then run focused interval sessions with clear phase indicators.</p>
+      </a>
+
+      <a class="tile" href="/Randomnum_Generator.html">
+        <span class="pill sun">Generator</span>
+        <h2 class="tile-title">Random Number Generator</h2>
+        <p class="tile-desc">Generate fair random integers across any valid range, with optional auto-roll mode.</p>
+      </a>
+
+      <a class="tile" href="/todo-app/">
+        <span class="pill sky">Productivity</span>
+        <h2 class="tile-title">Todo Project</h2>
+        <p class="tile-desc">Use your existing Chandu Todo app with task create, edit, filter, and completion flows.</p>
+      </a>
+    </section>
+  </main>
+</body>
+</html>
