@@ -20,6 +20,11 @@
       "permanent": false
     },
     {
+      "source": "/pomodoro",
+      "destination": "/Pomodoro.html",
+      "permanent": false
+    },
+    {
       "source": "/todo",
       "destination": "/todo-app/",
       "permanent": false

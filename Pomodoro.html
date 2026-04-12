@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pomodoro Focus Timer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --ink: #0f172a;
+      --muted: #475569;
+      --line: rgba(15, 23, 42, 0.14);
+      --panel: rgba(255, 255, 255, 0.75);
+      --focus: #ef4444;
+      --break: #0ea5e9;
+      --ok: #16a34a;
+      --bg-a: #fee2e2;
+      --bg-b: #dbeafe;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Space Grotesk", "Segoe UI", sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 12% 15%, rgba(239, 68, 68, 0.24), transparent 36%),
+        radial-gradient(circle at 88% 15%, rgba(14, 165, 233, 0.2), transparent 38%),
+        linear-gradient(135deg, var(--bg-a), var(--bg-b));
+      display: grid;
+      place-items: center;
+      padding: clamp(12px, 3vw, 24px);
+    }
+
+    .app {
+      width: min(920px, 100%);
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      box-shadow: 0 22px 58px rgba(15, 23, 42, 0.16);
+      backdrop-filter: blur(16px);
+      overflow: hidden;
+    }
+
+    .hero {
+      padding: clamp(18px, 3vw, 28px);
+      border-bottom: 1px solid var(--line);
+      display: grid;
+      gap: 8px;
+    }
+
+    .chip {
+      width: fit-content;
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: #7f1d1d;
+      background: rgba(239, 68, 68, 0.16);
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-weight: 600;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(1.6rem, 4vw, 2.25rem);
+      line-height: 1.1;
+    }
+
+    .hero p {
+      margin: 0;
+      color: var(--muted);
+      max-width: 60ch;
+    }
+
+    .main {
+      padding: clamp(16px, 3vw, 24px);
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 16px;
+    }
+
+    .card {
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.85);
+      padding: 14px;
+    }
+
+    .timer-wrap {
+      display: grid;
+      place-items: center;
+      gap: 12px;
+      padding: 12px 6px;
+    }
+
+    .phase {
+      font-size: 0.82rem;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .clock {
+      font-size: clamp(2.4rem, 10vw, 4.2rem);
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      line-height: 1;
+    }
+
+    .ring {
+      width: min(290px, 72vw);
+      aspect-ratio: 1;
+      border-radius: 50%;
+      border: 10px solid rgba(15, 23, 42, 0.08);
+      display: grid;
+      place-items: center;
+      background: radial-gradient(circle at top, #fff, #f8fafc 70%);
+      transition: border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .ring.focus {
+      border-color: rgba(239, 68, 68, 0.44);
+      box-shadow: 0 0 0 8px rgba(239, 68, 68, 0.12);
+    }
+
+    .ring.break {
+      border-color: rgba(14, 165, 233, 0.42);
+      box-shadow: 0 0 0 8px rgba(14, 165, 233, 0.12);
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: center;
+    }
+
+    button {
+      border: none;
+      border-radius: 999px;
+      padding: 10px 14px;
+      font: inherit;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.1s ease, filter 0.1s ease;
+    }
+
+    button:hover { transform: translateY(-1px); }
+
+    .btn-start { background: linear-gradient(135deg, #16a34a, #15803d); color: #ecfdf5; }
+    .btn-pause { background: linear-gradient(135deg, #0ea5e9, #0284c7); color: #ecfeff; }
+    .btn-reset { background: #fff; border: 1px solid var(--line); }
+
+    .side {
+      display: grid;
+      gap: 12px;
+      align-content: start;
+    }
+
+    .row {
+      display: grid;
+      gap: 6px;
+    }
+
+    label {
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    input[type="number"] {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font: inherit;
+      background: #fff;
+      outline: none;
+    }
+
+    input[type="number"]:focus {
+      border-color: rgba(14, 165, 233, 0.6);
+      box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.16);
+    }
+
+    .stats {
+      display: grid;
+      gap: 10px;
+    }
+
+    .stat {
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 10px 12px;
+      background: #fff;
+    }
+
+    .stat span {
+      display: block;
+      color: var(--muted);
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+    }
+
+    .stat strong {
+      font-size: 1.35rem;
+    }
+
+    .back {
+      display: inline-block;
+      text-decoration: none;
+      text-align: center;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      color: var(--ink);
+      background: #fff;
+      font-weight: 600;
+    }
+
+    @media (max-width: 860px) {
+      .main { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <main class="app" aria-label="Pomodoro timer">
+    <section class="hero">
+      <span class="chip">Focus Utility</span>
+      <h1>Pomodoro Timer</h1>
+      <p>Use focused work sprints with break cycles. Adjust durations and track completed focus sessions.</p>
+    </section>
+
+    <section class="main">
+      <section class="card timer-wrap">
+        <div id="phaseText" class="phase">Focus Session</div>
+        <div id="ring" class="ring focus">
+          <div id="clock" class="clock">25:00</div>
+        </div>
+        <div class="actions">
+          <button id="startBtn" class="btn-start" type="button">Start</button>
+          <button id="pauseBtn" class="btn-pause" type="button">Pause</button>
+          <button id="resetBtn" class="btn-reset" type="button">Reset</button>
+        </div>
+      </section>
+
+      <aside class="side">
+        <section class="card">
+          <div class="row">
+            <label for="focusInput">Focus Minutes</label>
+            <input id="focusInput" type="number" min="1" max="120" value="25" />
+          </div>
+          <div class="row">
+            <label for="breakInput">Break Minutes</label>
+            <input id="breakInput" type="number" min="1" max="60" value="5" />
+          </div>
+        </section>
+
+        <section class="stats">
+          <div class="stat"><span>Completed Focus Sessions</span><strong id="sessionCount">0</strong></div>
+          <div class="stat"><span>Current Mode</span><strong id="modeText">Focus</strong></div>
+        </section>
+
+        <a class="back" href="/">Back to Utilities Home</a>
+      </aside>
+    </section>
+  </main>
+
+  <script>
+    const focusInput = document.getElementById("focusInput");
+    const breakInput = document.getElementById("breakInput");
+    const clock = document.getElementById("clock");
+    const phaseText = document.getElementById("phaseText");
+    const modeText = document.getElementById("modeText");
+    const sessionCountText = document.getElementById("sessionCount");
+    const ring = document.getElementById("ring");
+
+    const startBtn = document.getElementById("startBtn");
+    const pauseBtn = document.getElementById("pauseBtn");
+    const resetBtn = document.getElementById("resetBtn");
+
+    let timerId = null;
+    let isRunning = false;
+    let mode = "focus";
+    let remaining = 25 * 60;
+    let sessions = 0;
+
+    function formatTime(totalSeconds) {
+      const m = Math.floor(totalSeconds / 60).toString().padStart(2, "0");
+      const s = (totalSeconds % 60).toString().padStart(2, "0");
+      return `${m}:${s}`;
+    }
+
+    function getDurations() {
+      const focus = Math.max(1, Math.min(120, parseInt(focusInput.value || "25", 10)));
+      const shortBreak = Math.max(1, Math.min(60, parseInt(breakInput.value || "5", 10)));
+      return { focus, shortBreak };
+    }
+
+    function setMode(nextMode) {
+      mode = nextMode;
+      modeText.textContent = mode === "focus" ? "Focus" : "Break";
+      phaseText.textContent = mode === "focus" ? "Focus Session" : "Break Session";
+      ring.classList.toggle("focus", mode === "focus");
+      ring.classList.toggle("break", mode === "break");
+    }
+
+    function syncClock() {
+      clock.textContent = formatTime(remaining);
+      document.title = `${clock.textContent} - ${mode === "focus" ? "Focus" : "Break"}`;
+    }
+
+    function resetTimer() {
+      clearInterval(timerId);
+      timerId = null;
+      isRunning = false;
+      setMode("focus");
+      remaining = getDurations().focus * 60;
+      syncClock();
+    }
+
+    function tick() {
+      if (remaining > 0) {
+        remaining -= 1;
+        syncClock();
+        return;
+      }
+
+      const { focus, shortBreak } = getDurations();
+      if (mode === "focus") {
+        sessions += 1;
+        sessionCountText.textContent = String(sessions);
+        setMode("break");
+        remaining = shortBreak * 60;
+      } else {
+        setMode("focus");
+        remaining = focus * 60;
+      }
+
+      syncClock();
+    }
+
+    startBtn.addEventListener("click", () => {
+      if (isRunning) return;
+      isRunning = true;
+      if (!timerId) timerId = setInterval(tick, 1000);
+    });
+
+    pauseBtn.addEventListener("click", () => {
+      isRunning = false;
+      clearInterval(timerId);
+      timerId = null;
+    });
+
+    resetBtn.addEventListener("click", () => {
+      resetTimer();
+    });
+
+    [focusInput, breakInput].forEach((input) => {
+      input.addEventListener("change", () => {
+        if (!isRunning && mode === "focus") {
+          remaining = getDurations().focus * 60;
+          syncClock();
+        }
+      });
+    });
+
+    resetTimer();
+  </script>
+</body>
+</html>
