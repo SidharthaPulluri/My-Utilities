@@ -1,0 +1,9 @@
+{
+  "name": "sidhartha-utilities",
+  "private": true,
+  "version": "1.0.0",
+  "scripts": {
+    "build:todo": "npm --prefix ./todo/todo-fullstack/client install && npm --prefix ./todo/todo-fullstack/client run build && node ./scripts/prepare-todo-build.mjs",
+    "build": "npm run build:todo"
+  }
+}
