@@ -1,5 +1,14 @@
 # Sidhartha Utilities
 
+[![Repo](https://img.shields.io/badge/GitHub-My--Utilities-181717?logo=github)](https://github.com/SidharthaPulluri/My-Utilities)
+[![Live](https://img.shields.io/badge/Live-Vercel-000000?logo=vercel)](https://sidhartha-utilities.vercel.app)
+![HTML](https://img.shields.io/badge/HTML-5-E34F26?logo=html5&logoColor=white)
+![CSS](https://img.shields.io/badge/CSS-3-1572B6?logo=css3&logoColor=white)
+![JavaScript](https://img.shields.io/badge/JavaScript-ES6-F7DF1E?logo=javascript&logoColor=111)
+![React](https://img.shields.io/badge/React-18-61DAFB?logo=react&logoColor=111)
+![Vite](https://img.shields.io/badge/Vite-7-646CFF?logo=vite&logoColor=white)
+![Node](https://img.shields.io/badge/Node.js-18+-339933?logo=nodedotjs&logoColor=white)
+
 A multi-tool web hub with responsive utility apps, deployed on Vercel.
 
 ## Live App
@@ -75,10 +84,6 @@ Deploy with Vercel:
 ```bash
 vercel --prod --yes
 ```
-
-## Why `api/` Still Exists
-
-Vercel serverless routes are discovered under `api/`. To keep the repository clean, business logic is in `scripts/todos.js`, while `api/todos.js` is only a minimal entrypoint.
 
 ## Tech Stack
 
